@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Угадай мелодию — Вологда</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <style>
+        body {
+            font-family: 'Segoe UI', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            margin: 0;
+            padding: 20px;
+            color: white;
+            text-align: center;
+        }
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+        .sub {
+            font-size: 1.2em;
+            margin-bottom: 30px;
+        }
+        .melody-card {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            padding: 15px;
+            margin: 20px auto;
+            max-width: 600px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+        .play-btn {
+            background: #ff6b6b;
+            border: none;
+            color: white;
+            font-size: 2em;
+            font-weight: bold;
+            padding: 20px 30px;
+            border-radius: 60px;
+            width: 80%;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            margin: 10px auto;
+            display: block;
+        }
+        .play-btn:active {
+            transform: scale(0.97);
+            background: #e05a5a;
+        }
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .option {
+            background: #2c3e50;
+            border: 2px solid #f1c40f;
+            border-radius: 50px;
+            padding: 12px 20px;
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #f1c40f;
+            cursor: pointer;
+            transition: 0.1s;
+            flex: 1;
+            min-width: 120px;
+        }
+        .option:active {
+            background: #f1c40f;
+            color: #2c3e50;
+        }
+        .answer-feedback {
+            margin-top: 10px;
+            font-size: 1em;
+            color: #f1c40f;
+            min-height: 50px;
+        }
+        footer {
+            margin-top: 40px;
+            font-size: 0.8em;
+        }
+    </style>
+</head>
+<body>
+
+<h1>🎵 Угадай мелодию</h1>
+<div class="sub">Вологда — песенная душа</div>
+
+<!-- Мелодия 1 -->
+<div class="melody-card" id="m1">
+    <button class="play-btn" data-song="Pesnyary_-_Vologda_62726262.mp3">🎧 1. Слушать мелодию</button>
+    <div class="options">
+        <div class="option" data-correct="1">Вологда (Песняры)</div>
+        <div class="option" data-correct="0">Беловежская пуща</div>
+        <div class="option" data-correct="0">Не надо печалиться</div>
+    </div>
+    <div class="answer-feedback"></div>
+</div>
+
+<!-- Мелодия 2 -->
+<div class="melody-card" id="m2">
+    <button class="play-btn" data-song="Lyubje_i_Bezrukov_Sergejj_-_Berjozy_-_minus_63426698.mp3">🎧 2. Слушать мелодию</button>
+    <div class="options">
+        <div class="option" data-correct="1">Берёзы (Любэ)</div>
+        <div class="option" data-correct="0">Позвони мне, позвони</div>
+        <div class="option" data-correct="0">Москва слезам не верит</div>
+    </div>
+    <div class="answer-feedback"></div>
+</div>
+
+<!-- Мелодия 3 -->
+<div class="melody-card" id="m3">
+    <button class="play-btn" data-song="Aleksandr_Serov_-_Kak_byt_58280994.mp3">🎧 3. Слушать мелодию</button>
+    <div class="options">
+        <div class="option" data-correct="1">Как быть (Александр Серов)</div>
+        <div
+
+
+class="option" data-correct="0">Я тебя никогда не забуду</div>
+        <div class="option" data-correct="0">Песня трубадура</div>
+    </div>
+    <div class="answer-feedback"></div>
+</div>
+
+
+
+<footer>Нажмите на песню, послушайте, потом нажмите на ответ</footer>
+
+<script>
+    // Исправленный скрипт
+    const audioPlayers = {};
+    
+    // Находим все кнопки воспроизведения
+    const allButtons = document.querySelectorAll('.play-btn');
+    
+    for (let i = 0; i < allButtons.length; i++) {
+        const btn = allButtons[i];
+        const parentCard = btn.closest('.melody-card');
+        if (!parentCard) continue;
+        
+        const cardId = parentCard.id;
+        const songFile = btn.getAttribute('data-song');
+        
+        // Проверяем, существует ли файл (для отладки)
+        console.log('Загружаем файл:', songFile);
+        
+        // Создаём аудио-объект
+        const audioObj = new Audio(songFile);
+        audioObj.preload = 'auto';
+        
+        // Добавляем обработчик ошибок
+        audioObj.addEventListener('error', function(e) {
+            console.error('Ошибка загрузки аудио:', songFile, e);
+            const feedbackDiv = parentCard.querySelector('.answer-feedback');
+            if (feedbackDiv) {
+                feedbackDiv.innerHTML = '⚠️ Ошибка: файл не найден!';
+                feedbackDiv.style.color = '#ff6b6b';
+                setTimeout(function() {
+                    feedbackDiv.innerHTML = '';
+                }, 3000);
+            }
+        });
+        
+        // Сохраняем в словарь
+        audioPlayers[cardId] = audioObj;
+        
+        // Вешаем событие на кнопку
+        btn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            
+            // Останавливаем все другие звуки
+            for (let key in audioPlayers) {
+                if (audioPlayers[key]) {
+                    audioPlayers[key].pause();
+                    audioPlayers[key].currentTime = 0;
+                }
+            }
+            
+            // Воспроизводим текущее аудио
+            audioObj.play().catch(function(err) {
+                console.error('Ошибка воспроизведения:', err);
+                const feedbackDiv = parentCard.querySelector('.answer-feedback');
+                if (feedbackDiv) {
+                    feedbackDiv.innerHTML = '⚠️ Не удалось воспроизвести файл';
+                    feedbackDiv.style.color = '#ff6b6b';
+                    setTimeout(function() {
+                        feedbackDiv.innerHTML = '';
+                    }, 2000);
+                }
+            });
+        });
+    }
+    
+    // Обработка ответов
+    const allOptions = document.querySelectorAll('.option');
+    
+    for (let i = 0; i < allOptions.length; i++) {
+        const opt = allOptions[i];
+        
+        opt.addEventListener('click', function() {
+            const isCorrect = this.getAttribute('data-correct') === '1';
+            const feedbackDiv = this.parentElement.parentElement.querySelector('.answer-feedback');
+            
+            if (isCorrect) {
+                feedbackDiv.innerHTML = '✅ Верно! Молодец!';
+
+
+feedbackDiv.style.color = '#2ecc71';
+            } else {
+                feedbackDiv.innerHTML = '❌ Не угадали. Попробуйте ещё раз!';
+                feedbackDiv.style.color = '#e74c3c';
+            }
+            
+            setTimeout(function() {
+                feedbackDiv.innerHTML = '';
+            }, 2000);
+        });
+    }
+</script>
+
+</body>
+</html>
